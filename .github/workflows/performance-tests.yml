@@ -1,0 +1,130 @@
+name: Performance Tests (Apache JMeter)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Test suite to execute"
+        required: true
+        default: "digination-browse"
+        type: choice
+        options:
+          - digination-browse
+          - digination-upload
+          - digination-admin
+          - digination-doctypes
+          - digination-full
+          - rest
+          - graphql
+          - web
+      environment:
+        description: "Target environment"
+        required: true
+        default: "digination"
+        type: choice
+        options:
+          - digination
+          - dev
+          - staging
+          - prod
+      profile:
+        description: "Load profile"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - smoke
+          - load
+          - stress
+          - spike
+          - soak
+      enforce_sla:
+        description: "Fail pipeline if SLA thresholds are breached"
+        required: false
+        default: true
+        type: boolean
+
+  schedule:
+    # Nightly smoke run at 02:00 UTC
+    - cron: "0 2 * * *"
+
+  pull_request:
+    branches: ["main", "master"]
+    paths:
+      - "tests/**"
+      - "config/**"
+      - "scripts/**"
+
+env:
+  JMETER_VERSION: "5.6.3"
+
+jobs:
+  jmeter-performance:
+    name: Run JMeter (${{ inputs.suite || 'rest' }} / ${{ inputs.profile || 'smoke' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Cache Apache JMeter
+        id: cache-jmeter
+        uses: actions/cache@v4
+        with:
+          path: .tools/jmeter
+          key: jmeter-${{ env.JMETER_VERSION }}-linux
+
+      - name: Install Apache JMeter ${{ env.JMETER_VERSION }}
+        if: steps.cache-jmeter.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .tools
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" -o /tmp/jmeter.tgz
+          tar -xzf /tmp/jmeter.tgz -C .tools
+          mv ".tools/apache-jmeter-${JMETER_VERSION}" .tools/jmeter
+          chmod +x .tools/jmeter/bin/jmeter
+
+      - name: Execute JMeter Test & Generate HTML Report
+        id: run-jmeter
+        env:
+          API_AUTH_TOKEN: ${{ secrets.API_AUTH_TOKEN }}
+        run: |
+          SUITE="${{ inputs.suite || 'digination-browse' }}"
+          TARGET_ENV="${{ inputs.environment || 'digination' }}"
+          PROFILE="${{ inputs.profile || 'smoke' }}"
+          chmod +x scripts/run-test.sh
+          ./scripts/run-test.sh \
+            --suite "${SUITE}" \
+            --env "${TARGET_ENV}" \
+            --profile "${PROFILE}" \
+            --skip-sla
+
+      - name: Validate SLA Thresholds & Write Summary
+        id: sla-check
+        continue-on-error: ${{ inputs.enforce_sla == false }}
+        run: |
+          PROFILE="${{ inputs.profile || 'smoke' }}"
+          LATEST_JTL=$(ls -td results/*/*.jtl | head -n 1)
+          echo "jtl_file=${LATEST_JTL}" >> "$GITHUB_OUTPUT"
+          python3 scripts/check-sla.py \
+            --jtl "${LATEST_JTL}" \
+            --config config/sla-thresholds.json \
+            --profile "${PROFILE}" \
+            --markdown-summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload HTML Dashboard Report & Raw JTL
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-report-${{ inputs.suite || 'rest' }}-${{ inputs.environment || 'dev' }}-${{ inputs.profile || 'smoke' }}-${{ github.run_number }}
+          path: |
+            reports/
+            results/
+            logs/
+          retention-days: 14

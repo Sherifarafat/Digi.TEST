@@ -1,0 +1,22 @@
+# JMeter & Test Artifacts
+results/
+reports/
+logs/
+*.jtl
+*.log
+jmeter.log
+backups/
+
+# Local Tooling
+.tools/
+
+# Secrets & Local Overrides
+.env
+config/environments/*.local.properties
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

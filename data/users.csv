@@ -1,0 +1,11 @@
+userId,username,email,role
+1,perf_user_01,perf_user_01@example.com,standard
+2,perf_user_02,perf_user_02@example.com,standard
+3,perf_user_03,perf_user_03@example.com,premium
+4,perf_user_04,perf_user_04@example.com,standard
+5,perf_user_05,perf_user_05@example.com,admin
+6,perf_user_06,perf_user_06@example.com,standard
+7,perf_user_07,perf_user_07@example.com,premium
+8,perf_user_08,perf_user_08@example.com,standard
+9,perf_user_09,perf_user_09@example.com,standard
+10,perf_user_10,perf_user_10@example.com,premium

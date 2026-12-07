@@ -1,0 +1,53 @@
+{
+  "description": "Digination ECM Performance SLA / Quality Gates evaluated after every JMeter run",
+  "defaults": {
+    "maxErrorRatePercent": 1.0,
+    "maxAvgResponseMs": 1200,
+    "maxP90ResponseMs": 2000,
+    "maxP95ResponseMs": 3000,
+    "maxP99ResponseMs": 5000,
+    "minThroughputRps": 0.5
+  },
+  "profiles": {
+    "smoke": {
+      "maxErrorRatePercent": 0.0,
+      "maxAvgResponseMs": 2000,
+      "maxP90ResponseMs": 3000,
+      "maxP95ResponseMs": 4000,
+      "maxP99ResponseMs": 12000,
+      "minThroughputRps": 0.2
+    },
+    "load": {
+      "maxErrorRatePercent": 1.0,
+      "maxAvgResponseMs": 1500,
+      "maxP90ResponseMs": 2500,
+      "maxP95ResponseMs": 3500,
+      "maxP99ResponseMs": 6000,
+      "minThroughputRps": 5.0
+    },
+    "stress": {
+      "maxErrorRatePercent": 5.0,
+      "maxAvgResponseMs": 3000,
+      "maxP90ResponseMs": 5000,
+      "maxP95ResponseMs": 8000,
+      "maxP99ResponseMs": 15000,
+      "minThroughputRps": 10.0
+    },
+    "soak": {
+      "maxErrorRatePercent": 0.5,
+      "maxAvgResponseMs": 1500,
+      "maxP90ResponseMs": 2500,
+      "maxP95ResponseMs": 3500,
+      "maxP99ResponseMs": 6000,
+      "minThroughputRps": 5.0
+    },
+    "spike": {
+      "maxErrorRatePercent": 3.0,
+      "maxAvgResponseMs": 2500,
+      "maxP90ResponseMs": 4000,
+      "maxP95ResponseMs": 6000,
+      "maxP99ResponseMs": 10000,
+      "minThroughputRps": 10.0
+    }
+  }
+}

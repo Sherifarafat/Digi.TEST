@@ -1,0 +1,6 @@
+resourcePath,expectedStatus,maxLatencyMs
+/posts/1,200,2000
+/posts/2,200,2000
+/users/1,200,2000
+/todos/1,200,2000
+/comments?postId=1,200,2000
